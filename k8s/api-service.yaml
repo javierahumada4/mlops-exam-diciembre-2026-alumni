@@ -8,6 +8,6 @@ spec:
   ports:
     - name: metrics
       protocol: TCP
-      port: [placeholder]
-      targetPort: [placeholder]
+      port: 5500
+      targetPort: 5500
   type: ClusterIP 

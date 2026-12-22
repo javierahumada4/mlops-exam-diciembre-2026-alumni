@@ -1,18 +1,18 @@
 services:
   mlops-api:
-    image: [placeholder]
-    container_name: [placeholder]
+    image: mlops-exam-api
+    container_name: mlops-exam-api
     ports:
-      - [placeholder]
+      - "5500:5500"
     restart: always
 
   mlops-web:
-    image: [placeholder]
-    container_name: [placeholder]
+    image: mlops-exam-web
+    container_name: mlops-exam-web
     ports:
-      - [placeholder]
+      - "8501:8501"
     environment:
-      - API_URL=[placeholder]
+      - API_URL=http://mlops-api:5500/predict
     depends_on:
       - mlops-api
     restart: always
@@ -22,7 +22,7 @@ services:
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
-      - [placeholder]
+      - "9090:9090"
     restart: unless-stopped
 
   grafana:

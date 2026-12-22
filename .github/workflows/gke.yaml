@@ -15,7 +15,7 @@ jobs:
         name: Authenticate to Google Cloud
         uses: 'google-github-actions/auth@v3'
         with:
-          credentials_json: [placeholder]
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
       - name: Set up gcloud CLI and kubectl
         uses: 'google-github-actions/setup-gcloud@v3'
         with:
@@ -25,7 +25,7 @@ jobs:
       - name: Get GKE credentials
         env:
           CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: true
-        run: gcloud container clusters get-credentials [placeholder] --zone [placeholder] --project [placeholder]}
+        run: gcloud container clusters get-credentials ${{ vars.GKE_CLUSTER }} --zone ${{ vars.GKE_ZONE }} --project ${{ vars.GCP_PROJECT_ID }}
 
       - name: Install dependencies
         run: |
@@ -40,8 +40,8 @@ jobs:
       - name: Build API Docker Image
         id: build_api
         run: |
-          IMAGE_NAME="[placeholder]"
-          docker build -t [placeholder] -f Docker/Dockerfile src
+          IMAGE_NAME="gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-exam-api:latest"
+          docker build -t "$IMAGE_NAME" -f Docker/Dockerfile src
           echo "IMAGE_API=$IMAGE_NAME" >> $GITHUB_ENV
         
       - name: Trivy Scan for API Image
@@ -50,7 +50,7 @@ jobs:
           image-ref: ${{ env.IMAGE_API }}
           ignore-unfixed: true
           exit-code: '1'
-          severity: [placeholder]
+          severity: 'HIGH,CRITICAL'
           format: 'template'
           template: |
             {{- range . -}}
@@ -64,7 +64,7 @@ jobs:
             {{- end }}
           
       - name: Push API Docker Image
-        run: docker push [placeholder]
+        run: docker push "$IMAGE_API"
         
       # ----------------------------------------------------------------------
       # 2. WEB: CONSTRUCCIÓN, ESCANEO Y PUSH
@@ -72,7 +72,7 @@ jobs:
       - name: Build Web Docker Image
         id: build_web
         run: |
-          IMAGE_NAME=[placeholder]
+          IMAGE_NAME="gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-exam-web:latest"
           docker build -t $IMAGE_NAME -f Docker/Dockerfile.web src
           echo "IMAGE_WEB=$IMAGE_NAME" >> $GITHUB_ENV
           
@@ -82,7 +82,7 @@ jobs:
           image-ref: ${{ env.IMAGE_WEB }}
           ignore-unfixed: true
           exit-code: '1'
-          severity: [placeholder]
+          severity: 'HIGH,CRITICAL'
           format: 'template'
           template: |
             {{- range . -}}
@@ -96,13 +96,13 @@ jobs:
             {{- end }}
 
       - name: Push Web Docker Image
-        run: docker push [placeholder]
+        run: docker push "$IMAGE_WEB"
       
       - name: Deploy to GKE
         run: |
-          kubectl apply -f k8s/[placeholder]
-          kubectl apply -f k8s/[placeholder]
-          kubectl apply -f k8s/[placeholder]
-          kubectl apply -f k8s/[placeholder]
+          kubectl apply -f k8s/api-deployment.yaml
+          kubectl apply -f k8s/api-service.yaml
+          kubectl apply -f k8s/web-deployment.yaml
+          kubectl apply -f k8s/web-service.yaml
           kubectl rollout restart deployment/mlops-exam-api-deployment
           kubectl rollout restart deployment/mlops-exam-web-deployment

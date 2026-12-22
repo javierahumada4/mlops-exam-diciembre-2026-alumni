@@ -16,9 +16,9 @@ spec:
     spec:
       containers:
       - name: mlops-exam-web
-        image: [placeholder]
+        image: gcr.io/mlops-final-518505/mlops-exam-web:latest
         ports:
-        - containerPort: [placeholder]
+        - containerPort: 8501
         env:
         - name: API_URL
-          value: http://mlops-api-service:5500/[placeholder]
+          value: http://mlops-api-service:5500/predict
