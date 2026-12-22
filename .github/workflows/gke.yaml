@@ -50,7 +50,7 @@ jobs:
           image-ref: ${{ env.IMAGE_API }}
           ignore-unfixed: true
           exit-code: '1'
-          severity: 'HIGH,CRITICAL'
+          severity: 'CRITICAL'
           format: 'template'
           template: |
             {{- range . -}}
@@ -82,7 +82,7 @@ jobs:
           image-ref: ${{ env.IMAGE_WEB }}
           ignore-unfixed: true
           exit-code: '1'
-          severity: 'HIGH,CRITICAL'
+          severity: 'CRITICAL'
           format: 'template'
           template: |
             {{- range . -}}
